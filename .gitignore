@@ -1,0 +1,89 @@
+# =========================
+# Secrets / Environment
+# =========================
+.env
+.env.*
+!.env.example
+
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+venv/
+backend/venv/
+.envrc
+
+# =========================
+# Node / Next.js
+# =========================
+node_modules/
+frontend/node_modules/
+
+.next/
+frontend/.next/
+
+out/
+frontend/out/
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# =========================
+# Build / Cache
+# =========================
+.cache/
+dist/
+build/
+*.tsbuildinfo
+
+# =========================
+# Docker / Local Volumes
+# =========================
+postgres_data/
+qdrant_storage/
+data/
+storage/
+
+# =========================
+# Uploaded Files / Runtime Files
+# =========================
+uploads/
+backend/uploads/
+*.pdf
+*.docx
+*.xlsx
+
+# =========================
+# IDE / OS
+# =========================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# =========================
+# Logs
+# =========================
+*.log
+logs/
