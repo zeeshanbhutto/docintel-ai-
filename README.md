@@ -61,35 +61,35 @@ DocIntel AI is a full-stack AI document intelligence platform that allows users 
 
 ```mermaid
 flowchart TD
-    User[User] --> Frontend[Next.js Frontend]
-    Frontend --> Backend[FastAPI Backend]
+    User\[User] --> Frontend\[Next.js Frontend]
+    Frontend --> Backend\[FastAPI Backend]
 
-    Backend --> PDF[PDF Text Extraction]
-    PDF --> Embed[FastEmbed Embeddings]
-    Embed --> Qdrant[Qdrant Vector DB]
+    Backend --> PDF\[PDF Text Extraction]
+    PDF --> Embed\[FastEmbed Embeddings]
+    Embed --> Qdrant\[Qdrant Vector DB]
 
-    Backend --> Postgres[PostgreSQL Metadata and Chat History]
+    Backend --> Postgres\[PostgreSQL Metadata and Chat History]
 
-    Frontend --> Ask[Ask Question]
+    Frontend --> Ask\[Ask Question]
     Ask --> Backend
 
-    Backend --> LangGraph[LangGraph Agentic RAG Workflow]
+    Backend --> LangGraph\[LangGraph Agentic RAG Workflow]
 
-    LangGraph --> Analyzer[Question Analyzer Node]
-    Analyzer --> Retriever[Retriever Node]
+    LangGraph --> Analyzer\[Question Analyzer Node]
+    Analyzer --> Retriever\[Retriever Node]
     Retriever --> Guardrail{Reliable Sources?}
 
-    Guardrail -->|Yes| Generator[Answer Generator Node]
-    Guardrail -->|No| NoAnswer[No Answer Guardrail Node]
+    Guardrail -->|Yes| Generator\[Answer Generator Node]
+    Guardrail -->|No| NoAnswer\[No Answer Guardrail Node]
 
-    Generator --> Validator[Source Validator Node]
+    Generator --> Validator\[Source Validator Node]
     NoAnswer --> Validator
 
-    Validator --> LLM[Groq or Gemini LLM]
+    Validator --> LLM\[Groq or Gemini LLM]
     LLM --> Backend
     Backend --> Frontend
 
-    Backend --> Langfuse[Langfuse Tracing and Scores]
+    Backend --> Langfuse\[Langfuse Tracing and Scores]
 ```
 
 ## Agentic RAG Workflow
@@ -256,16 +256,16 @@ cp backend/.env.example backend/.env
 Required values:
 
 ```text
-GROQ_API_KEY
-LANGFUSE_PUBLIC_KEY
-LANGFUSE_SECRET_KEY
+GROQ\_API\_KEY
+LANGFUSE\_PUBLIC\_KEY
+LANGFUSE\_SECRET\_KEY
 ```
 
 Optional values:
 
 ```text
-GEMINI_API_KEY
-HF_TOKEN
+GEMINI\_API\_KEY
+HF\_TOKEN
 ```
 
 ## Local Development
@@ -280,7 +280,7 @@ Run backend locally:
 
 ```bash
 cd backend
-venv\Scripts\activate
+venv\\Scripts\\activate
 python -m uvicorn app.main:app --reload
 ```
 
@@ -315,8 +315,251 @@ Planned:
 * Multi-user document isolation
 * Cloud storage for uploaded files
 
-## Interview Summary
 
-DocIntel AI is a production-style full-stack AI application built to demonstrate modern LLM engineering skills. It combines Next.js, FastAPI, PostgreSQL, Qdrant, LangGraph, Langfuse, Docker, and LLM provider integration to create a document intelligence system with observability, feedback scoring, and RAG quality guardrails.
 
-The project is designed to reflect real-world AI engineering requirements such as RAG pipelines, agentic workflows, vector databases, Dockerized deployment, monitoring, and production-readiness.
+
+
+\## AWS Deployment
+
+
+
+DocIntel AI is deployed on AWS EC2 using Docker Compose and Nginx reverse proxy.
+
+
+
+\### Live Demo
+
+
+
+```text
+
+http://35.173.248.80
+
+```
+
+
+
+\### Deployment Architecture
+
+
+
+```text
+
+User Browser
+
+&#x20;   ↓
+
+AWS EC2 Public IP
+
+&#x20;   ↓
+
+Nginx Reverse Proxy
+
+&#x20;   ├── /       → Next.js Frontend Container
+
+&#x20;   ├── /api    → FastAPI Backend Container
+
+&#x20;   └── /docs   → FastAPI Swagger Docs
+
+&#x20;   ↓
+
+Docker Compose Services
+
+&#x20;   ├── frontend
+
+&#x20;   ├── backend
+
+&#x20;   ├── postgres
+
+&#x20;   └── qdrant
+
+```
+
+
+
+\### AWS Infrastructure
+
+
+
+\* AWS EC2 Ubuntu server
+
+\* Docker and Docker Compose
+
+\* Nginx reverse proxy
+
+\* PostgreSQL container
+
+\* Qdrant vector database container
+
+\* FastAPI backend container
+
+\* Next.js frontend container
+
+
+
+\### Nginx Reverse Proxy
+
+
+
+Nginx is configured to serve the application through a single clean HTTP endpoint.
+
+
+
+Routes:
+
+
+
+```text
+
+http://35.173.248.80        → Frontend
+
+http://35.173.248.80/api    → Backend API
+
+http://35.173.248.80/docs   → Swagger API Docs
+
+```
+
+
+
+This avoids exposing internal application ports directly to users and provides a cleaner production-style deployment structure.
+
+
+
+\### GitHub Actions CI/CD
+
+
+
+The project includes a GitHub Actions workflow for automated deployment to AWS EC2.
+
+
+
+CI/CD flow:
+
+
+
+```text
+
+Developer pushes code to GitHub
+
+&#x20;   ↓
+
+GitHub Actions workflow starts
+
+&#x20;   ↓
+
+Workflow connects to EC2 through SSH
+
+&#x20;   ↓
+
+Latest code is pulled on the server
+
+&#x20;   ↓
+
+Docker Compose rebuilds and restarts containers
+
+&#x20;   ↓
+
+Live application is updated automatically
+
+```
+
+
+
+Workflow file:
+
+
+
+```text
+
+.github/workflows/deploy.yml
+
+```
+
+
+
+Required GitHub repository secrets:
+
+
+
+```text
+
+EC2\_HOST
+
+EC2\_USER
+
+EC2\_APP\_DIR
+
+EC2\_SSH\_KEY
+
+```
+
+
+
+\### Production Deployment Commands
+
+
+
+Run manually on EC2:
+
+
+
+```bash
+
+docker compose -f docker-compose.prod.yml up -d --build
+
+```
+
+
+
+Check containers:
+
+
+
+```bash
+
+docker ps
+
+```
+
+
+
+View backend logs:
+
+
+
+```bash
+
+docker compose -f docker-compose.prod.yml logs -f backend
+
+```
+
+
+
+View frontend logs:
+
+
+
+```bash
+
+docker compose -f docker-compose.prod.yml logs -f frontend
+
+```
+
+
+
+\### Security Notes
+
+
+
+\* API keys are stored in `backend/.env` on the server.
+
+\* `.env` files are ignored by Git and are not pushed to GitHub.
+
+\* GitHub Actions uses encrypted repository secrets for EC2 deployment.
+
+\* Nginx handles public routing through port 80.
+
+\* PostgreSQL and Qdrant are used as backend services and should not be publicly exposed in production.
+
+
+
